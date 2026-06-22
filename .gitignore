@@ -1,11 +1,14 @@
 node_modules
 dist
+doc
+
 .DS_Store
 *.log
+.env
+.env.*
+
 .vscode
 .idea
 *.local
-
-AccessKey.csv
-root.txt
 *.tar.gz
+
