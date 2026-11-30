@@ -1,119 +1,59 @@
 # 会议纪要助手
 
-一个基于 Vue 3 + TypeScript 的会议纪要生成工具，支持 AI 智能整理、校对，并可导出为 PDF 和 Word 格式。
+把零散的会议记录整理成可编辑、可导出的纪要。先录入会议信息与原始记录，再用 AI 整理和校对，确认内容后导出 Word 或 PDF。
 
-## ✨ 功能特性
+## 功能特性
 
-- 📝 **会议信息录入**：填写会议标题、时间、主题、项目名称、参会人员和内容
-- 🤖 **AI 智能整理**：使用 LLM 自动整理会议内容，生成结构化纪要
-- ✨ **AI 校对**：智能校对会议内容，提升文档质量
-- 👁️ **实时预览**：整理后即时预览会议纪要效果
-- 📤 **多格式导出**：支持导出为 PDF 和 Word (.docx) 格式
-- 📱 **响应式设计**：适配桌面端和移动端
+- **录入信息**：填写会议标题、时间、主题、项目和参会人员，粘贴或输入原始记录。
+- **AI 整理与校对**：将原始记录整理成结构化纪要，对整理后的内容进行校对。
+- **预览与编辑**：查看纪要版式，手动修改内容后再导出。
+- **导出文件**：支持 Word（`.docx`）和 PDF，可在桌面或移动浏览器中使用。
 
-## 🛠️ 技术栈
+## 快速开始
 
-| 类别 | 技术 | 版本 |
-|------|------|------|
-| 前端框架 | Vue | 3.4+ |
-| 语言 | TypeScript | 5.3+ |
-| 构建工具 | Vite | 5.1+ |
-| 样式框架 | Tailwind CSS | 3.4+ |
-| 图标库 | Lucide Vue Next | 1.0+ |
-| PDF 导出 | jsPDF + html2canvas | - |
-| Word 导出 | docxtemplater + PizZip | - |
-| LLM 模型 | DeepSeek-V3 | - |
-
-## 🚀 快速开始
-
-### 环境要求
-
-- Node.js >= 18.0.0
-- npm >= 9.0.0
-
-### 安装依赖
+需要 Node.js 18 或以上版本及 npm。在仓库根目录安装依赖并启动。
 
 ```bash
-npm install
-```
-
-### 配置环境变量
-
-在项目根目录创建 `.env` 文件，配置 LLM API 密钥：
-
-```env
-VITE_LLM_API_KEY=your_api_key_here
-VITE_LLM_API_URL=https://api.siliconflow.cn/v1/chat/completions
-```
-
-> **提示**：API 密钥可从 [SiliconFlow](https://siliconflow.cn) 获取
-
-### 开发模式
-
-```bash
+npm ci
 npm run dev
 ```
 
-### 生产构建
+打开 [http://localhost:5173/minutes/](http://localhost:5173/minutes/)。若 Vite 使用了其他端口，以终端显示的地址为准，访问路径仍是 `/minutes/`。
+
+## AI 配置
+
+在本地根目录创建 `.env.local`。默认使用硅基流动的 OpenAI 兼容接口，模型为 `deepseek-ai/DeepSeek-V3`。
+
+```dotenv
+VITE_LLM_API_URL=https://api.siliconflow.cn/v1/chat/completions
+VITE_LLM_API_KEY=
+```
+
+在本地填写你自己的 API Key。使用 AI 整理或校对时，浏览器会把对应正文发给配置的模型服务。当前实现直接从前端请求模型，`VITE_` 变量会进入浏览器端代码。请勿把带有真实 API Key 的前端构建产物公开部署。
+
+## 使用流程
+
+1. 填写会议基本信息并粘贴原始记录。
+2. 点击「AI 整理」，在预览中核对和修改纪要。
+3. 按需使用「AI 校对」，确认最终文本。
+4. 导出 Word 或 PDF。
+
+## 构建与预览
 
 ```bash
 npm run build
-```
-
-### 预览构建结果
-
-```bash
 npm run preview
 ```
 
-## 📁 项目结构
+构建成功后，产物位于 `dist/`，静态部署时应保留 `/minutes/` 路径前缀。当前版本缺少 Vite 环境变量的 TypeScript 类型声明，`npm run build` 会在 `import.meta.env` 类型检查处失败。开发模式可单独启动。
 
-```
-src/
-├── components/          # 组件目录
-│   ├── FormInput.vue    # 表单输入组件（会议信息录入）
-│   ├── PreviewPanel.vue # 预览面板组件（纪要展示与编辑）
-│   └── ProofreadModal.vue # 校对弹窗组件
-├── types/               # TypeScript 类型定义
-│   └── index.ts         # MeetingNote、ProofreadResult 等类型
-├── utils/               # 工具函数
-│   ├── exporter.ts      # 导出工具（PDF/Word）
-│   ├── formatter.ts     # 内容格式化工具
-│   ├── llm.ts           # LLM 调用工具（整理/校对）
-│   └── proofreader.ts   # 校对工具
-├── App.vue              # 主应用组件
-├── main.ts              # 应用入口
-└── style.css            # 全局样式
-```
+## 项目结构
 
-## 📖 使用说明
+项目使用 Vue 3、TypeScript、Vite 和 Tailwind CSS。PDF 导出使用 jsPDF 与 html2canvas，Word 导出使用 docxtemplater 与 PizZip。
 
-1. **填写会议信息**：在表单中填写会议标题、时间、主题、项目名称和参会人员
-2. **输入会议内容**：粘贴或输入原始会议记录内容
-3. **AI 整理**：点击「AI整理」按钮，系统使用 DeepSeek-V3 模型自动整理内容，生成结构化会议纪要
-4. **预览与编辑**：在预览页面查看整理效果，支持手动编辑内容
-5. **AI 校对**：点击「AI校对」按钮对内容进行智能校对，修正错别字和语法错误
-6. **导出文件**：点击「导出Word」或「导出PDF」下载会议纪要文件
-
-## 🗺️ 功能流程
-
-```
-会议信息录入 → AI智能整理 → 实时预览编辑 → AI校对 → 导出PDF/Word
-     ↑                                              |
-     └────────────────── 重新整理 ←─────────────────┘
-```
-
-## ⚙️ API 配置说明
-
-### 默认配置
-
-- **API 服务**：SiliconFlow
-- **模型**：deepseek-ai/DeepSeek-V3
-- **超时时间**：120秒
-- **最大重试次数**：3次
-
-### 自定义配置
-
-如需更换 LLM 服务，修改 `.env` 文件中的 `VITE_LLM_API_URL`，并确保 API 格式兼容 OpenAI 接口规范。
-
-
+| 路径 | 用途 |
+| --- | --- |
+| [src/components/](src/components) | 会议信息表单、预览和校对界面 |
+| [src/utils/llm.ts](src/utils/llm.ts) | 模型请求、内容整理与校对 |
+| [src/utils/exporter.ts](src/utils/exporter.ts) | PDF 和 Word 导出 |
+| [vite.config.ts](vite.config.ts) | 构建配置与访问路径 |
